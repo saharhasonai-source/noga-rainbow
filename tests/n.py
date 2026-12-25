@@ -1,7 +1,7 @@
 import asyncio,json,re,sys
 from playwright.async_api import async_playwright
 import q
-from q import VOICE,QUIET,css,st
+from q import VOICE,QUIET,css,st,SENTS,TOP
 U='http://localhost:8123/index.html'
 res=[]
 def chk(n,v):res.append(bool(v));print('PASS' if v else 'FAIL',n)
@@ -21,21 +21,23 @@ async def main():
    # first-time child
    pg=await ctx();await pg.screenshot(path='n1.png');chk('new letters badge',await pg.locator('[data-g=learn].new').count())
    await pg.click('[data-g=sent]',force=True);chk('locked sentences open the map',await pg.is_visible('#atlas') and not await pg.is_visible('#play'));await pg.screenshot(path='n2.png');chk('only world 1 open',await pg.locator('#map button:not(:disabled)').count()==1);await pg.click('#atlas [data-close]')
-   await pg.click('[data-g=learn]');await pg.wait_for_timeout(800);await pg.wait_for_function(IDLE);chk('letter card speaks: '+str(await pg.evaluate('said')),(await pg.evaluate('said'))[-3:]==['אות חדשה','אָ','אבא']);await pg.screenshot(path='n3.png')
+   await pg.click('[data-g=learn]');await pg.wait_for_timeout(800);await pg.wait_for_function(IDLE);chk('letter card speaks: '+str(await pg.evaluate('said')),(await pg.evaluate('said'))[-3:]==['אות חדשה','אa','אבא']);await pg.screenshot(path='n3.png')
    for i in range(3):await pg.click('#nxt');await pg.wait_for_timeout(150)
    chk('fast tapping: last card wins',(await pg.wait_for_function(IDLE)) and (await pg.evaluate('said'))[-1]=='דג')
-   await pg.click('#nxt');await pg.wait_for_timeout(3500);chk('letters done, home, badge gone',await pg.is_visible('#home') and not await pg.locator('[data-g=learn].new').count())
+   await pg.click('#nxt');await pg.wait_for_timeout(3500);await pg.wait_for_function(IDLE);chk('letters done, the story starts',await pg.is_visible('.tale') and (await pg.evaluate('said'))[-1].startswith('הקשת של ארייה'))
+   await pg.click('#nxt');await pg.wait_for_timeout(300);await pg.click('[data-c="0"]');await pg.click('[data-o=fish]');await pg.wait_for_selector('#arc');await pg.wait_for_timeout(1200);await pg.wait_for_function(IDLE);chk('a piece of the rainbow',(await pg.evaluate('said'))[-2:]==['עוד חלק חזר לקשת!','ועוד מישהו הצטרף למסע!']);await pg.click('#nxt')
+   chk('home, badge gone',await pg.is_visible('#home') and not await pg.locator('[data-g=learn].new').count())
    await pg.wait_for_timeout(300);chk('music runs at home',await pg.evaluate("1"))
   if on('sent'):
    # sentences, every one of them, at the last world
-   pg=await ctx(state=st(stars=20,at=0,music=False));S={}
+   pg=await ctx(state=st(**TOP,at=0,music=False));S={}
    await pg.click('[data-g=sent]');good=True;lit=False;done=set();first=True
    for r in range(9):
     for i in range(3):
      await pg.wait_for_timeout(500);await pg.wait_for_function(IDLE)
-     t=re.sub('[\u0591-\u05c7]','',' '.join(await pg.locator('.sent button').all_inner_texts()));ops=await pg.evaluate("[...document.querySelectorAll('[data-o]')].map(x=>x.dataset.o)")
-     want=await pg.evaluate("t=>{const A={'אבא':'dad','דג':'fish','גמל':'camel','סבא':'gran','הבננה':'banana','המתנה':'gift','הבת':'girl','הדג':'fish','הפרה':'cow','הגמל':'camel','הפיל':'elephant'},B={'בא':'come','בסל':'sal','בהר':'har','בסירה':'sira','שר':'sing'};const w=t.split(' ');return A[w[0]]+B[w[1]]}",t)
-     good&=want in ops and len(set(ops))==3;done.add(t)
+     t=' '.join(await pg.locator('.sent button').all_inner_texts());ops=await pg.evaluate("[...document.querySelectorAll('[data-o]')].map(x=>x.dataset.o)")
+     want=SENTS[t]
+     good&=want in ops and 2<=len(ops)==len(set(ops))<=4;done.add(t)
      if first:
       first=False;await pg.evaluate('said.length=0');t0=await pg.evaluate("performance.now()");await pg.click('[data-w="1"]');await pg.wait_for_timeout(200);l=await pg.evaluate("[...document.querySelectorAll('.sent button')].map(b=>b.className)");await pg.wait_for_function(IDLE);t1=await pg.evaluate("performance.now()")
       chk(f'tapped word plays alone, lit {l}, {int(t1-t0)}ms',l[1]=='lit' and l[0]!='lit' and t1-t0<2200)
@@ -54,7 +56,7 @@ async def main():
    chk(f'sentences right, words light in order ({len(done)} different)',good);await pg.click('#back')
    # map: go back to an old world
    await pg.click('#world');await pg.screenshot(path='n5.png');await pg.click('#map [data-m="2"]');chk('map returns to world 2','2' in await pg.text_content('#world'));await pg.screenshot(path='n6.png')
-   await pg.click('[data-g=learn]');await pg.wait_for_timeout(300);chk('old world letters',await pg.locator('[data-k]').count()==6);await pg.click('#back');await pg.click('#world');await pg.click('#map [data-m="6"]')
+   await pg.click('[data-g=learn]');await pg.wait_for_timeout(300);chk('old world letters',await pg.locator('[data-k]').count()==6);await pg.click('#back');await pg.click('#world');await pg.click('#map [data-m="12"]')
    await pg.click('[data-g=learn]');await pg.wait_for_timeout(500);await pg.screenshot(path='n7.png');await pg.click('#back')
    await pg.click('#parents');await pg.wait_for_timeout(200);await pg.screenshot(path='n8.png')
   if on('level'):
@@ -67,11 +69,11 @@ async def main():
     for j in range(i+1,6):
      if await pg.is_visible('#win') or await pg.locator(f'[data-i="{i}"].done').count() or await pg.locator(f'[data-i="{j}"].done').count():continue
      await pg.click(f'[data-i="{i}"]');await pg.click(f'[data-i="{j}"]');await pg.wait_for_timeout(1750)
-   await pg.wait_for_timeout(1500);await pg.wait_for_function(IDLE);chk('level up says it: '+str((await pg.evaluate('said'))[-2:]),(await pg.evaluate('said'))[-1]=='עולם חדש');await pg.screenshot(path='n9.png');await pg.click('#again');await pg.wait_for_timeout(300);chk('and opens the new letters',await pg.is_visible('#card'))
+   await pg.wait_for_timeout(1500);await pg.wait_for_function(IDLE);chk('level up says it: '+str((await pg.evaluate('said'))[-2:]),(await pg.evaluate('said'))[-2:]==['עולם חדש','בחרו מתנה!']);await pg.screenshot(path='n9.png');await pg.click('#again');await pg.wait_for_timeout(300);chk('and opens the new letters',await pg.is_visible('#card'))
   if on('layout'):
    for w,h in[(320,568),(768,1024),(740,360),(360,740)]:
-    pg=await ctx(w,h,st(stars=20,music=False));await pg.screenshot(path=f'h{w}.png')
-    o=await pg.evaluate("[...document.querySelectorAll('#home button,h1')].map(e=>[e.dataset.g||e.id||'h1',e.getBoundingClientRect(),e.scrollWidth>e.clientWidth+1]).filter(([n,r,z])=>r.left<-1||r.top<-1||r.right>innerWidth+1||r.bottom>innerHeight+1||(z&&n!='pet'&&n!='learn')).map(x=>x[0])");chk(f'home {w}x{h} {o}',not o)
+    pg=await ctx(w,h,st(**TOP,music=False));await pg.screenshot(path=f'h{w}.png')
+    o=await pg.evaluate("[...document.querySelectorAll('#home button,h1')].map(e=>[e.dataset.g||e.id||'h1',e.getBoundingClientRect(),e.scrollWidth>e.clientWidth+1]).filter(([n,r,z])=>r.left<-1||r.top<-1||r.right>innerWidth+1||r.bottom>innerHeight+1||(z&&n!='pet'&&n!='learn'&&n!='room')).map(x=>x[0])");chk(f'home {w}x{h} {o}',not o)
     for g in['sent','learn']:
      await pg.click(f'[data-g={g}]');await pg.wait_for_timeout(300)
      o=await pg.evaluate("[...document.querySelectorAll('#play button')].filter(e=>e.offsetParent).map(e=>[e.id||e.className||e.dataset.k,e.getBoundingClientRect()]).filter(([,r])=>r.left<-1||r.top<-1||r.right>innerWidth+1||r.bottom>innerHeight+1).map(x=>x[0])")

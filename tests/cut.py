@@ -1,9 +1,9 @@
 import asyncio,sys
 from playwright.async_api import async_playwright
-from q import st,VOICE
+from q import st,VOICE,TOP
 async def main():
  async with async_playwright() as p:
-  b=await p.chromium.launch(channel='chromium',args=['--autoplay-policy=document-user-activation-required']);c=await b.new_context();pg=await c.new_page();await pg.route('**/fonts.googleapis.com/**',lambda r:r.abort());await pg.add_init_script(VOICE);await pg.goto('http://localhost:8123/index.html');await pg.evaluate(st(stars=20,music=False));await pg.reload()
+  b=await p.chromium.launch(channel='chromium',args=['--autoplay-policy=document-user-activation-required']);c=await b.new_context();pg=await c.new_page();await pg.route('**/fonts.googleapis.com/**',lambda r:r.abort());await pg.add_init_script(VOICE);await pg.goto('http://localhost:8123/index.html');await pg.evaluate(st(**TOP,music=False));await pg.reload()
   await pg.click('[data-g=album]');await pg.click('#back');await pg.click('[data-g=learn]');worst=0
   for gap in(0,5,20,60,120,250,400,700):
    for k in range(4):

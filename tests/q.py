@@ -6,9 +6,16 @@ U='http://localhost:8123/index.html'
 import os,sys
 # every page draws the same "random" numbers for a given SEED, so a failure can be repeated
 RAND="{let a=%d;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};"%int(os.environ.get('SEED','1'))
-VOICE=RAND+"""window.said=[];const pl=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){const m=this.src.split('base64,')[1];const O=JSON.parse(document.getElementById('ownvoice').textContent);const k=Object.keys(O).find(k=>O[k]===m);if(k)said.push(k.length===2&&/[ai]/.test(k[1])?k[0]+(k[1]==='i'?'\u05b4':'\u05b8'):k);return pl.call(this)}"""
+VOICE=RAND+"""window.said=[];const pl=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){const m=this.src.split('base64,')[1];const O=JSON.parse(document.getElementById('ownvoice').textContent);const k=Object.keys(O).find(k=>O[k]===m);if(k)said.push(k);return pl.call(this)}"""
 QUIET="!document.querySelector('#say').classList.contains('talk')&&window.said.length"
-import json
+import json,re
+SRC=open(os.path.dirname(os.path.abspath(__file__))+'/../index.html',encoding='utf8').read()
+# the words as the game has them: written word -> picture, clip -> tiles; and sentence -> its answer
+WL=[(c.split(' '),p,t) for c,p,t in re.findall(r"\['([^']+)','(\w+)',\d+,'([^']+)'\]",SRC[SRC.index('const W=['):SRC.index('const WORLD=')])];assert len(WL)>100
+WORD={''.join(c):p for c,p,t in WL};TILES={t:c for c,p,t in WL}
+SENTS={n:a+b for n,a,b in re.findall(r"\['([^']+)','(\w+)','(\w+)',\d+\]",SRC[SRC.index('const SENT=['):SRC.index('const put=')])};assert len(SENTS)>40
+LIKE={'ע':'א','ה':'א','ט':'ת','ק':'כ','V':'ו','X':'ח'};like=lambda k:LIKE.get(k[0],k[0])+k[1]
+TOP=dict(stars=40,base=0) # everything open
 def st(**k): return "localStorage.setItem('noga1',%r)"%json.dumps(dict(dict(stars=0,level=0,mane=0,on=[],miss={},hint=False,got=[]),**k))
 ok=[]
 def chk(n,v): ok.append(v); print('PASS' if v else 'FAIL',n)
@@ -35,7 +42,7 @@ async def main():
    await pg.goto(U)
    if state: await pg.evaluate(state); await pg.reload()
    await pg.wait_for_timeout(300); return pg
-  A=dict(stars=20,got=['fish','cow','boat','elephant','banana'])
+  A=dict(TOP,got=['fish','cow','boat','elephant','banana'])
   if on('games'):
    pg=await ctx(state=st(**A)); W=None
    # feed, many questions: sound always matches the accepted answer, options have distinct sounds
@@ -45,10 +52,10 @@ async def main():
     for i in range(5):
      await pg.wait_for_timeout(700); await pg.wait_for_function(QUIET)
      t=await pg.evaluate("said.at(-1)"); o=await pg.evaluate("[...document.querySelectorAll('.cookie')].map(x=>x.dataset.o)")
-     v='i' if '\u05b4' in t else 'a'; key=t[0]+v
+     key=next((x for x in o if like(x)==like(t)),t)
      good&= key in o
      if key not in o: print('MISS',t,o)
-     hi&= len(o)==3==len({x.replace('ה','א') for x in o})
+     hi&= 2<=len(o)<=4 and len(o)==len({like(x) for x in o})
      if r==0 and i==0: await pg.screenshot(path='a1.png')
      if i==1:
        w=[x for x in o if x!=key][0]; await pg.click(f'[data-o="{w}"]')
@@ -57,13 +64,11 @@ async def main():
      await pg.wait_for_timeout(2500)
     good&=await pg.is_visible('#win'); await pg.click('#gohome')
    chk('feed: spoken=answer',good); chk('feed: no same-sounding options',hi)
-   S=await pg.evaluate("JSON.parse(localStorage.noga1)"); chk('stars +3, double tap safe',S['stars']==23)
+   S=await pg.evaluate("JSON.parse(localStorage.noga1)"); chk('stars +3, double tap safe',S['stars']==43); chk('answers kept for review',len(S['box'])>5 and all(1<=v[0]<=5 for v in S['box'].values()))
    # read
    await pg.click('[data-g=read]'); seen=[]
-   src=open('../index.html',encoding='utf8').read(); WORD={w:p for p,w in __import__('re').findall(r"\['[^']+','(\w+)',\d,'([א-ת]+)'\]",src[src.index('const W='):src.index('const WORLD=')])}; assert len(WORD)>40
-   strip=lambda s:''.join(c for c in s if 'א'<=c<='ת')
    for i in range(4):
-    await pg.wait_for_timeout(200); w=strip(await pg.text_content('.word')); seen.append(w)
+    await pg.wait_for_timeout(200); w=await pg.text_content('.word'); seen.append(w)
     if i==0:
       await pg.click('[data-c="0"]'); await pg.click('#say'); await pg.screenshot(path='a3.png')
     await pg.click(f'[data-o={WORD[w]}]'); await pg.wait_for_timeout(3100)
@@ -76,11 +81,11 @@ async def main():
     if i==0: 
       await pg.evaluate("""()=>0"""); 
     wtiles=None
-    for ch in t:
+    for ch in TILES[t]:
       els=await pg.query_selector_all('[data-t]:not(.used)'); done=False
       n=len(await pg.query_selector_all('.gap.on'))
       for e in els:
-       if (await e.get_attribute('data-t'))[0]==ch:
+       if (await e.get_attribute('data-t'))==ch:
         await e.click(); 
         if len(await pg.query_selector_all('.gap.on'))>n: break
       if i==0 and n==1: await pg.screenshot(path='a4.png')
@@ -89,7 +94,7 @@ async def main():
    # memory
    await pg.click('[data-g=memo]'); await pg.wait_for_timeout(200)
    cards=await pg.evaluate("[...document.querySelectorAll('#cards button')].map(b=>b.innerHTML)")
-   words=[(i,strip(c)) for i,c in enumerate(cards) if c.startswith('<span')]
+   words=[(i,re.sub('<.*?>','',c)) for i,c in enumerate(cards) if c.startswith('<span')]
    bad=False
    await pg.click(f'[data-i="{words[0][0]}"]');await pg.click(f'[data-i="{words[1][0]}"]');await pg.screenshot(path='a5.png');await pg.wait_for_timeout(1700)
    chk('memo mismatch closes',await pg.locator('#cards .open').count()==0)
@@ -131,7 +136,7 @@ async def main():
    # layouts
    n=11
    for w,h in [(320,568),(768,1024),(740,360)]:
-    pg=await ctx(w,h,st(**dict(A,stars=15 if w!=768 else 10)))
+    pg=await ctx(w,h,st(**A))
     await pg.screenshot(path=f'a{n}.png'); n+=1
     for g in ['feed','read','build','memo','write','album']:
      await pg.click(f'[data-g={g}]'); await pg.wait_for_timeout(300)

@@ -34,7 +34,7 @@ async def main():
   await g.evaluate("()=>{window.plays=0;const P=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){this.addEventListener('playing',()=>plays++,{once:true});return P.call(this)}}")
   await g.click('[data-g=learn]')
   for i in range(4):await g.wait_for_timeout(700);await g.click('#nxt')
-  await g.wait_for_timeout(300);chk('voice plays offline',await g.evaluate('plays')>1);await g.wait_for_selector('#home:not([hidden])',timeout=15000)
+  await g.wait_for_timeout(300);chk('voice plays offline',await g.evaluate('plays')>1);await g.wait_for_selector('.tale',timeout=15000);await g.click('#back');await g.wait_for_selector('#home:not([hidden])',timeout=15000)
   await g.click('[data-g=memo]')
   for i in range(6):
    for j in range(i+1,6):
@@ -52,6 +52,7 @@ async def main():
    await g.wait_for_timeout(200)
   chk('running game not reloaded',await g.evaluate("same===1&&!document.title.startsWith('חדש')"));await g.reload();chk('next opening is the new version',(await g.title()).startswith('חדש'));chk('progress kept over the update',(await g.evaluate("JSON.parse(localStorage.noga1).stars"))==1)
   # backup to a second device: code, then file with a recording
+  same=lambda s:all(s[k]==v for k,v in full.items()) and s['own']==['flower','scarf','wings','crown','glasses','fly','boots','shine','tie'] and s['base']==6
   full=dict(stars=23,level=0,mane=2,on=['scarf','crown'],miss={'דa':2,'לi':1},hint=True,got=['fish','dad','camel'],at=3,met=6,music=False,v6=1)
   await g.evaluate("s=>localStorage.noga1=JSON.stringify(s)",full);await g.evaluate("""new Promise(r=>{const o=indexedDB.open('noga',1);o.onsuccess=()=>{const t=o.result.transaction('clips','readwrite');t.objectStore('clips').put(new Blob([new Uint8Array([1,2,3,4])],{type:'audio/webm'}),'דג');t.oncomplete=()=>{o.result.close();r()}}})""")
   await g.reload();await g.wait_for_timeout(300);await g.click('#parents');await g.click('#bcode');code=await g.evaluate('navigator.clipboard.readText()');chk('code is short enough to send: '+str(len(code)),code.startswith('NOGA1.') and len(code)<4000)
@@ -61,10 +62,10 @@ async def main():
   for x in('שלום','NOGA1.abc',code[:200],'NOGA1.'+__import__('base64').b64encode(json.dumps({'app':'noga','s':{'stars':-3,'got':[]}}).encode()).decode()):
    await h.click('#rcode');await h.fill('#rtext',x);await h.click('#rread');chk('bad code refused','לא גיבוי תקין' in await h.text_content('#bout') and not await h.is_visible('#rgo') and await h.evaluate("!localStorage.noga1"))
   await h.fill('#rtext',code[:30]+'\n '+code[30:]);await h.click('#rread');t=await h.text_content('#bout');chk('shows what is inside: '+t,'23' in t and '3 מילים' in t);chk('nothing changes before the second tap',await h.evaluate("!localStorage.noga1"))
-  await h.screenshot(path='pwa1.png');await h.click('#rgo');chk('code restores everything',(await h.evaluate(st))==full);chk('map and unicorn redrawn','3' in await h.text_content('#world'))
-  open(T+'/x.json','w').write('{"app":"noga","s":{"stars":"many"}}');await h.set_input_files('#rpick',T+'/x.json');await h.wait_for_timeout(200);chk('bad file refused, progress safe','לא גיבוי' in await h.text_content('#bout') and await h.evaluate(st)==full)
+  await h.screenshot(path=R+'/tests/pwa1.png');await h.click('#rgo');chk('code restores everything',same(await h.evaluate(st)));chk('map and unicorn redrawn','3' in await h.text_content('#world'))
+  open(T+'/x.json','w').write('{"app":"noga","s":{"stars":"many"}}');await h.set_input_files('#rpick',T+'/x.json');await h.wait_for_timeout(200);chk('bad file refused, progress safe','לא גיבוי' in await h.text_content('#bout') and same(await h.evaluate(st)))
   evil={'app':'noga','v':1,'s':{**full,'on':['<img>','crown'],'got':['fish','nope'],'miss':{'zz':1,'דa':2},'level':99}};open(T+'/y.json','w').write(json.dumps(evil));await h.set_input_files('#rpick',T+'/y.json');await h.wait_for_timeout(200);await h.click('#rgo');z=await h.evaluate(st);chk('unknown values dropped',z['on']==['crown'] and z['got']==['fish'] and z['miss']=={'דa':2} and z['level']==0)
-  await h.set_input_files('#rpick',f);await h.wait_for_timeout(200);chk('file mentions the recording','1 הקלטות' in await h.text_content('#bout'));await h.click('#rgo');await h.wait_for_timeout(300);chk('file restores everything',await h.evaluate(st)==full)
+  await h.set_input_files('#rpick',f);await h.wait_for_timeout(200);chk('file mentions the recording','1 הקלטות' in await h.text_content('#bout'));await h.click('#rgo');await h.wait_for_timeout(300);chk('file restores everything',same(await h.evaluate(st)))
   chk('recording restored',(await h.evaluate("""new Promise(r=>{const o=indexedDB.open('noga',1);o.onsuccess=()=>{const q=o.result.transaction('clips').objectStore('clips').get('דג');q.onsuccess=()=>r(q.result?q.result.size:0)}})"""))==4)
   for w,hh in((320,568),(390,844),(844,390)):
    await h.set_viewport_size({'width':w,'height':hh});await h.wait_for_timeout(100);chk(f'parents panel fits {w}',await h.evaluate("(()=>{const d=document.querySelector('#grown>div');return d.scrollWidth<=d.clientWidth})()"))

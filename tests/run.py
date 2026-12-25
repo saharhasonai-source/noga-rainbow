@@ -1,6 +1,6 @@
 """Runs every test at once and exits 1 if any fails. python3 tests/run.py, or SEED=7 python3 tests/run.py, or only some: python3 tests/run.py all cut"""
 import functools,http.server,os,subprocess,sys,threading,time
-here=os.path.dirname(os.path.abspath(__file__));T=['all','q games','q write','q novoice','q layout','n first','n sent','n level','n layout','b','cap','cut','pwa']
+here=os.path.dirname(os.path.abspath(__file__));T=['all','q games','q write','q novoice','q layout','n first','n sent','n level','n layout','b','cap','cut','pwa','more']
 if sys.argv[1:]:T=[t for t in T if t.split()[0] in sys.argv[1:]]
 class H(http.server.SimpleHTTPRequestHandler):
  def log_message(self,*a):pass

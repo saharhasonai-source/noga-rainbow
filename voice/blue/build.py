@@ -9,13 +9,26 @@ there and its files in takes/. Then run the steps again."""
 import base64,json,os,re,subprocess,sys,numpy as np,soundfile as sf
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE);S=44100;TAKES=range(1,6)
 C=dict(zip('אבגדלמיסשתנהרפ','ʔ b ɡ d l m j s ʃ t n h ʁ p'.split()))
-SY={k+v:c+'ˈ'+v for v in'ai' for k,c in C.items()}
+# worlds 7 to 12. F is the soft פ. ט ע ק, and the soft ב and כ, sound like ת א כ ו ח and share their clips (SAME in index.html)
+C2=dict(zip('וחזכצF','v χ z k ts f'.split()))
+SY={**{k+v:c+'ˈ'+v for v in'ai' for k,c in C.items()},**{k+v:c+'ˈ'+v for v in'oeu' for k,c in C.items()},**{k+v:c+'ˈ'+v for v in'aioeu' for k,c in C2.items()}}
 N={'דג':'dˈaɡ','גג':'ɡˈaɡ','אבא':'ʔˈaba','גל':'ɡˈal','גמל':'ɡamˈal','יד':'jˈad','סל':'sˈal','סבא':'sˈaba','שבת':'ʃabˈat','בת':'bˈat','בננה':'banˈana','מתנה':'matanˈa','פרה':'paʁˈa','הר':'hˈaʁ','סיר':'sˈiʁ','פיל':'pˈil','סירה':'siʁˈa','שיר':'ʃˈiʁ','לב':'lˈev','לילה':'lˈajla','תפוח':'tapˈuaχ','נחש':'naχˈaʃ','רגלים':'ʁaɡlˈajim',
 'בד':'bˈad','גמד':'ɡamˈad','אגס':'ʔaɡˈas','דיג':'dajˈaɡ','איל':'ʔajˈal','מגש':'maɡˈaʃ','במה':'bamˈa','גבה':'ɡabˈa','גלש':'ɡalˈaʃ','נהר':'nahˈaʁ','פנס':'panˈas','מפה':'mapˈa','תמר':'tamˈaʁ','ספה':'sapˈa','נגר':'naɡˈaʁ','ספר':'sapˈaʁ',
-'אמא':'ʔˈima','בית':'bˈajit','דירה':'diʁˈa','גיר':'ɡˈiʁ','גינה':'ɡinˈa','פיתה':'pˈita','אביר':'ʔabˈiʁ','ספיר':'sapˈiʁ','תיש':'tˈajiʃ','תירס':'tˈiʁas','סינר':'sinˈaʁ','אי':'ʔˈi','ידית':'jadˈit','ריס':'ʁˈis'}
-G={**N,'בא':'bˈa','שר':'ʃˈaʁ','בסל':'basˈal','בהר':'bahˈaʁ','בסירה':'basiʁˈa',**{'ה'+w:'ha'+N[w] for w in('בננה','מתנה','בת','דג','פרה','גמל','פיל')}}
+'אמא':'ʔˈima','בית':'bˈajit','דירה':'diʁˈa','גיר':'ɡˈiʁ','גינה':'ɡinˈa','פיתה':'pˈita','אביר':'ʔabˈiʁ','ספיר':'sapˈiʁ','תיש':'tˈajiʃ','תירס':'tˈiʁas','סינר':'sinˈaʁ','אי':'ʔˈi','ידית':'jadˈit','ריס':'ʁˈis',
+'ים':'jˈam','שור':'ʃˈoʁ','יונה':'jonˈa','לימון':'limˈon','רימון':'ʁimˈon','וילון':'vilˈon','בלון':'balˈon','סבון':'sabˈon','מסור':'masˈoʁ',
+'נר':'nˈeʁ','שן':'ʃˈen','דלת':'dˈelet','גשם':'ɡˈeʃem','רגל':'ʁˈeɡel','דגל':'dˈeɡel','ילד':'jˈeled','שמש':'ʃˈemeʃ','שלג':'ʃˈeleɡ','פה':'pˈe',
+'סוס':'sˈus','תות':'tˈut','שום':'ʃˈum','בול':'bˈul','תנור':'tanˈuʁ','נורה':'nuʁˈa',
+'חתול':'χatˈul','חלון':'χalˈon','חוט':'χˈut','טלה':'talˈe','עוגה':'ʔuɡˈa','שעון':'ʃaʔˈon','חלה':'χalˈa','מיטה':'mitˈa','עין':'ʔˈajin','לחם':'lˈeχem','נעל':'nˈaʔal','עלה':'ʔalˈe','טיל':'tˈil','פרח':'pˈeʁaχ',
+'כדור':'kadˈuʁ','כיסא':'kisˈe','זר':'zˈeʁ','תיק':'tˈik','מלך':'mˈeleχ','קשת':'kˈeʃet','תפוז':'tapˈuz','כוס':'kˈos','כתר':'kˈeteʁ','קיפוד':'kipˈod','תינוק':'tinˈok','מסוק':'masˈok','כרית':'kaʁˈit',
+'עץ':'ʔˈets','צב':'tsˈav','אף':'ʔˈaf','קוף':'kˈof','כלב':'kˈelev','דוב':'dˈov','ציפור':'tsipˈoʁ','כוכב':'koχˈav','סֵפר':'sˈefeʁ','כף':'kˈaf','חלב':'χalˈav','ביצה':'bejtsˈa','צלחת':'tsalˈaχat','חץ':'χˈets','ליצן':'lejtsˈan','תוף':'tˈof'}
+G={**N,'בא':'bˈa','שר':'ʃˈaʁ','בסל':'basˈal','בהר':'bahˈaʁ','בסירה':'basiʁˈa',**{'ה'+w:'ha'+N[w] for w in('בננה','מתנה','בת','דג','פרה','גמל','פיל','יונה','שור','לימון','בלון','ילד','שמש','דגל','סוס','תות','טלה','לחם','מלך','כדור','קיפוד','כלב','קוף','ציפור','דוב')},'החתול':'heχatˈul','במיטה':'bamitˈa','בעץ':'baʔˈets'}
 SENT={a:' '.join(G[w] for w in a.split()) for a,_ in json.load(open(HERE+'/../sent.json',encoding='utf8'))['sent']}
-SAY={'שמעו':'ʃimʔˈu','מה זה?':'mˈa zˈe?','בנו':'bnˈu','זכרו':'ziχʁˈu','כתבו':'kitvˈu','קראו':'kiʁʔˈu','אות חדשה':'ʔˈot χadaʃˈa','כל הכבוד':'kˈol hakavˈod!','טוב מאוד':'tˈov meʔˈod!','יפה מאוד':'jafˈe meʔˈod!','עולם חדש':'ʔolˈam χadˈaʃ!','מתנה!':'matanˈa!','שלום':'ʃalˈom!'}
+SENT|={a:' '.join(G[w] for w in a.split()) for a in 'היונה בסירה|השור בא|הלימון בסל|הבלון בסירה|הילד בא|הילד שר שיר|הדגל בהר|הסוס בהר|התות בסל|הסוס שר שיר|החתול במיטה|הטלה במיטה|הלחם בסל|הסוס במיטה|המלך במיטה|הכדור בסל|המלך שר שיר|הקיפוד בסירה|הכלב במיטה|הקוף בסירה|הציפור בעץ|הקוף בעץ|החתול בעץ|הדוב במיטה'.split('|')}
+SAY={'שמעו':'ʃimʔˈu','מה זה?':'mˈa zˈe?','בנו':'bnˈu','זכרו':'ziχʁˈu','כתבו':'kitvˈu','קראו':'kiʁʔˈu','אות חדשה':'ʔˈot χadaʃˈa','כל הכבוד':'kˈol hakavˈod!','טוב מאוד':'tˈov meʔˈod!','יפה מאוד':'jafˈe meʔˈod!','עולם חדש':'ʔolˈam χadˈaʃ!','מתנה!':'matanˈa!','שלום':'ʃalˈom!','לילה טוב':'lˈajla tˈov!','באיזה צליל מתחילה המילה?':'beʔˈeze tslˈil matχilˈa hamilˈa?',
+# the story, one line for each world (TALE in index.html)
+'הקשת של ארייה נעלמה! בואו נחפש אותה.':'hakˈeʃet ʃel ʔˈaʁja neʔelmˈa! bˈoʔu neχapˈes ʔotˈa','ארייה הגיעה לים. החול חם והגלים גבוהים.':'ʔˈaʁja hiɡˈiʔa lajˈam. haχˈol χˈam vehaɡalˈim ɡvohˈim','השמש שוקעת, וארייה ממשיכה לחפש.':'haʃˈemeʃ ʃokˈaʔat, veʔˈaʁja mamʃiχˈa leχapˈes','בארץ הממתקים הכול מתוק. אולי גם הקשת?':'beʔˈeʁets hamamtakˈim hakˈol matˈok. ʔulˈaj ɡˈam hakˈeʃet?','ארייה מטפסת על הר גבוה מאוד.':'ʔˈaʁja metapˈeset ʔal hˈaʁ ɡavˈoa meʔˈod','בעולם הקסם הכול נוצץ.':'beʔolˈam hakˈesem hakˈol notsˈets',
+'בגן פורחים פרחים, וציפורים שרות.':'baɡˈan poʁχˈim pʁaχˈim, vetsipoʁˈim ʃaʁˈot','יורד שלג לבן, ולארייה קצת קר.':'joʁˈed ʃˈeleɡ lavˈan, uleʔˈaʁja ktsˈat kˈaʁ','בחווה כולם רוצים לעזור לארייה.':'baχavˈa kulˈam ʁotsˈim laʔazˈoʁ leʔˈaʁja','העיר גדולה, ויש בה הרבה חלונות.':'haʔˈiʁ ɡdolˈa, vejˈeʃ bˈa haʁbˈe χalonˈot','בארמון גר מלך נחמד עם כתר זהב.':'baʔaʁmˈon ɡˈaʁ mˈeleχ neχmˈad ʔim kˈeteʁ zahˈav','נשאר רק חלק אחד! ארייה כמעט בבית.':'niʃʔˈaʁ ʁˈak χˈelek ʔeχˈad! ʔˈaʁja kimʔˈat babˈajit',
+'בחרו מתנה!':'bχaʁˈu matanˈa!','איזה יופי!':'ʔˈejze jˈofi!','ועוד מישהו הצטרף למסע!':'veʔˈod mˈiʃehu hitstaʁˈef lamasˈa!','מי מצא חלק מהקשת?':'mˈi matsˈa χˈelek mehakˈeʃet?','עוד חלק חזר לקשת!':'ʔˈod χˈelek χazˈaʁ lakˈeʃet!','הקשת שלמה! כל הכבוד לכם!':'hakˈeʃet ʃlemˈa! kˈol hakavˈod laχˈem!'}
 ALL={**SY,**N,**SENT,**SAY};K=list(ALL);SPEED=lambda k:.75 if k in SY else .8
 from gen import edge
 PF=HERE+'/picks.json';OLD=json.load(open(PF,encoding='utf8')) if os.path.exists(PF) else {}
@@ -33,8 +46,8 @@ def norm(x):return re.sub('[^א-ת ]','',x).translate(SAME).strip()
 def heard(k,x):
     x=norm(x)
     if k in SY:
-        c=norm(k[0]);first=x[:1]==c or (k[0]=='ס' and x[:1]=='ש' and k[1]=='i')
-        return first and len(x)<=4 and (('י' in x[1:]) if k[1]=='i' else ('י' not in x))
+        c=norm({'F':'פ'}.get(k[0],k[0]));first=x[:1]==c or (k[0]=='ס' and x[:1]=='ש' and k[1]=='i')
+        return first and len(x)<=4 and (('י' in x[1:]) if k[1]=='i' else ('ו' in x[1:]) if k[1] in'ou' else ('י' not in x))
     return x==norm(k)
 def pitch(x):
     f=[]
