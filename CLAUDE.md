@@ -4,6 +4,8 @@ A Hebrew reading and writing game with nikud for a 5-year-old, with a unicorn. T
 The game is one page, `index.html`: no build step, no framework, voice clips and font embedded as base64. It also runs alone, without the files beside it.
 Beside it, only for installing and offline play: `sw.js`, `manifest.webmanifest`, `icons/` (drawn by `tools/icons.py`). After any change to the page, run `python3 tools/release.py`, or installed copies will not get it; `tests/pwa.py` fails if you forget.
 
+The button הורדה on the home screen (`#get`, asked by the owner) opens the steps for iPhone and Android, and on a computer a QR code of the live address. It hides inside the installed app. On iPhone the installed copy has its own storage, so the sheet offers to copy the progress.
+
 ## Plan
 `PLAN.md` (Hebrew) is the development plan: 8 stages in order, each with goal, tasks, exit criterion and risks. Read the current stage before working, do not start a stage before the previous one meets its criterion, and tick tasks and update the status table as you go. Items marked **החלטה** need the owner's answer.
 

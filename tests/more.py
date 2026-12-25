@@ -78,6 +78,15 @@ async def main():
    g=await ctx(stars=44,base=0,grew=0,own=['flower']);await write(g);await g.wait_for_selector('#winpet .shells');await g.wait_for_selector('#wingift [data-gift]');await g.wait_for_timeout(1500);chk('the dragon says hello','שלום, אני דני!' in await g.evaluate('said'))
    # a child who played before growing was slowed down
    g=await ctx(stars=15,base=0);chk('an old save does not shrink',await g.evaluate("document.querySelectorAll('#meter .on').length")==0);await g.click('#meter');chk('still a teen',await g.locator('#ages button:not(:disabled)').count()==4)
+  async def get():
+   # the way to put the game on a phone
+   for name,o in(('ios','iPhone 13'),('android','Pixel 5'),('',None)):
+    c=await b.new_context(**(p.devices[o] if o else dict(viewport={'width':1000,'height':700})));g=await c.new_page();g.on('pageerror',lambda e:E.append(str(e)[:300]));await g.goto(U);await g.evaluate(st(**{**TOP,'music':False}));await g.reload();await g.wait_for_timeout(300)
+    chk('download button '+(name or 'computer'),await g.is_visible('#get') and not await g.evaluate(BOX+"('#get')"));await g.click('#get');chk('right steps',await g.is_visible('#'+(name or 'ios')+' li') and await g.is_visible('#qr')==(not name) and await g.is_visible('#carry')==(name=='ios'))
+    other='android' if name!='android' else 'ios';await g.click(f'[data-os={other}]');chk('other phone too',await g.is_visible(f'#{other} li') and not await g.is_visible('#carry'))
+    if name=='android':
+     await g.click('[data-os=android]');await g.evaluate("()=>{const e=new Event('beforeinstallprompt');e.prompt=async()=>{window.asked=1};dispatchEvent(e)}");await g.click('#instgo');chk('Android installs in one tap',await g.evaluate('window.asked')==1);await g.evaluate("dispatchEvent(new Event('appinstalled'))");chk('gone after installing',not await g.is_visible('#get') and not await g.is_visible('#getit'))
+   c=await b.new_context(**p.devices['iPhone 13']);g=await c.new_page();await g.add_init_script("Object.defineProperty(navigator,'standalone',{get:()=>true})");await g.goto(U);chk('no button inside the app',not await g.is_visible('#get'));await g.click('#parents');chk('nor in the panel',not await g.is_visible('#inst'))
   async def nap():
    g=await ctx(clock=True);await g.clock.run_for(35000);chk('left alone, she sleeps',await g.locator('#pet.sleep').count());await g.click('#pet');chk('a touch wakes her',not await g.locator('#pet.sleep').count())
   async def limit():
@@ -103,6 +112,6 @@ async def main():
     await g.click('[data-o=dog]');await g.wait_for_selector('#arc',timeout=9000);bad.append(await g.evaluate(BOX+"('#play button,.tale')"));
     await g.click('#nxt');await g.evaluate(st(**{**TOP,'music':False}));await g.reload();await g.wait_for_timeout(300);bad.append(await g.evaluate(BOX+"('#gift')"));await g.click('[data-g=write]');await trace(g,True);await g.wait_for_timeout(300);bad.append(await g.evaluate(BOX+"('#win>*,#win button')"));await g.screenshot(path=f'mw{w}.png');
     await g.evaluate(st(**{**TOP,'stars':17,'grew':0,'base':0,'music':False,'own':['flower']}));await g.reload();await g.wait_for_timeout(300);await g.click('[data-g=write]');await trace(g,True);await g.wait_for_selector('#wingift [data-gift]',timeout=12000);await g.wait_for_timeout(300);bad.append(await g.evaluate(BOX+"('#win>*,#win button')"));await g.screenshot(path=f'me{w}.png');chk(f'fits {w}x{h} {bad}',not any(bad))
-  await asyncio.gather(first(),room(),gifts(),grow(),nap(),limit(),report(),sizes())
+  await asyncio.gather(first(),room(),gifts(),grow(),get(),nap(),limit(),report(),sizes())
   chk(f'no errors {E[:2]}',not E);await b.close()
 if __name__=='__main__':asyncio.run(main());print(sum(res),'/',len(res));sys.exit(0 if all(res) else 1)

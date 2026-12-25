@@ -1,7 +1,7 @@
 // Keeps the whole game on the device, so it opens with no internet.
 // tools/release.py writes the two lines below. A new version is fetched in the background and shows up the next time the game opens.
-const VERSION='1e54b141a756';
-const PAGE='f16f25bf97022a0f5f70265ecff6ba8b35df153370b407678f85fe53ed530d9e';
+const VERSION='bd6042298682';
+const PAGE='67893bc43ea2eda6b31b0f675fdf6fd9397f3e5bc36cffac5b83271177eef655';
 const FILES=['./','manifest.webmanifest','icons/180.png','icons/192.png','icons/512.png','icons/mask.png'];
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 addEventListener('install',e=>e.waitUntil((async()=>{
