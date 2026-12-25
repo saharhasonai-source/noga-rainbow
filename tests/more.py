@@ -36,14 +36,14 @@ async def main():
     await g.mouse.click(r['x']+r['width']*x,r['y']+r['height']*y);chk('touch: '+c,c in await g.locator('#pet>svg').get_attribute('class'));await g.wait_for_timeout(1600)
   async def gifts():
    N="JSON.parse(localStorage.noga1)"
-   g=await ctx(stars=0,base=0,tale=0);chk('no gift before a star',not await g.is_visible('#gift'));chk('starts as an egg',await g.locator('#pet .rock.r0').count()==1);await g.click('#pet');await g.wait_for_timeout(900);chk('the egg answers a touch',(await g.evaluate('said'))[-1]=='מי שם בתוך הביצה?')
+   g=await ctx(stars=1,base=0,tale=0,grew=0,own=[]);chk('no gift while there is nobody to dress',not await g.is_visible('#gift'));chk('starts as an egg',await g.locator('#pet .rock.r2').count()==1);await g.click('#pet');await g.wait_for_timeout(900);chk('the egg answers a touch',(await g.evaluate('said'))[-1]=='מי שם בתוך הביצה?')
    await g.click('[data-g=first]')
    for i in range(4):
     await g.wait_for_timeout(700);await g.wait_for_function(QUIET);t=await g.evaluate('said.at(-1)');k=[o for o,x in await g.evaluate("[...document.querySelectorAll('[data-o]')].map(x=>[x.dataset.o,x.textContent])") if x=={t:c for c,q,t in WL}[t][0]][0]
     await g.click(f'[data-o="{k}"]');await g.wait_for_timeout(700);await g.wait_for_function(IDLE);await g.wait_for_timeout(1900)
-   chk('the egg opens at the end of the first round',await g.locator('#winpet.morph,#winpet .shells').count() or await g.wait_for_selector('#winpet .shells') is not None);await g.wait_for_selector('#wingift [data-gift]');chk('and says so','הביצה בקעה!' in await g.evaluate('said'))
+   chk('the egg opens after two rounds',await g.locator('#winpet.morph,#winpet .shells').count() or await g.wait_for_selector('#winpet .shells') is not None);await g.wait_for_selector('#wingift [data-gift]');chk('and says so','הביצה בקעה!' in await g.evaluate('said'))
    K=await g.evaluate("[...document.querySelectorAll('#wingift [data-gift]')].map(x=>x.dataset.gift)");chk(f'a round brings two gifts {K}',len(set(K))==2);await g.dblclick(f'#wingift [data-gift={K[1]}]')
-   s=await g.evaluate(N);chk('one is chosen and worn',s['own']==[K[1]] and s['on']==[K[1]] and not await g.locator('#wingift [data-gift]').count());await g.click('#gohome');chk('nothing waits',not await g.is_visible('#gift'))
+   s=await g.evaluate(N);chk('one is chosen and worn',s['own']==[K[1]] and s['on']==[K[1]] and not await g.locator('#wingift [data-gift]').count());await g.click('#gohome');chk('the gift from the egg days waits',await g.text_content('#gift b')=='1')
    # an old save keeps its things, and the other stars turn into gifts
    g=await ctx(stars=9,base=0,on=['flower','crown','wings'])
    chk('old save: '+await g.text_content('#gift b'),await g.text_content('#gift b')=='5');await g.click('#gift');A=[]
@@ -57,18 +57,27 @@ async def main():
    chk('one hat at a time',await g.get_attribute('[data-w=flower]','aria-pressed')=='false' and await g.get_attribute('[data-w=crown]','aria-pressed')=='true');await g.click('#closet [data-close]')
    await g.click('#world');await g.click('#tale');await g.click('#nxt');await g.wait_for_timeout(300)
    await g.click('#back');await g.reload();await g.wait_for_timeout(300);await g.click('#dress');chk('friends of the story open up',await g.locator('#pals button:not(:disabled)').count()>=1)
+  async def write(g):
+   await g.click('[data-g=write]');await trace(g,True);await g.wait_for_selector('#win:not([hidden])')
   async def grow():
-   # the egg cracks with every right answer, keeps its cracks, and each age is bigger than the last
-   g=await ctx(stars=0,base=0,tale=0);await g.click('[data-g=feed]')
-   for i in range(2):
+   # the egg cracks with right answers, keeps its cracks, and each age is bigger than the last
+   g=await ctx(stars=0,base=0,tale=0,grew=0);await g.click('[data-g=feed]')
+   for i in range(3):
     await g.wait_for_timeout(700);await g.wait_for_function(QUIET);k=await g.evaluate('said.at(-1)');await g.click(f'[data-o="{k}"]');await g.wait_for_timeout(2600)
-   await g.click('#back');chk('two answers, two cracks',await g.locator('#pet .r2').count()==1 and await g.locator('#meter .on').count()==2);await g.reload();chk('cracks stay',await g.locator('#pet .r2').count()==1)
+   await g.click('#back');chk('three answers, a crack',await g.locator('#pet .r1').count()==1 and await g.locator('#meter .on').count()==1);await g.reload();chk('cracks stay',await g.locator('#pet .r1').count()==1)
    H=[]
-   for st_,a in((1,1),(5,1),(6,2),(15,3),(24,4),(33,5),(60,5)):
-    await g.evaluate(st(**{**TOP,'stars':st_,'music':False}));await g.reload();await g.wait_for_timeout(250);await g.click('#meter');chk(f'{st_} stars, age {a}',await g.locator('#ages button:not(:disabled)').count()==a+1);await g.click('#ages [data-a="0"]');chk('looking back at the egg',await g.locator('#grownup .rock').count()==1);await g.click('#growth [data-close]')
-    r=await g.locator('#pet .head').bounding_box();H.append(round(-r['y']))
-   chk(f'she only grows {H}',H[1]-H[0] in range(-4,5) and H[0]<H[2]-5 and H[2]<H[3]-5 and H[3]<H[4]-5)
-   g=await ctx(stars=5,base=0,own=['flower','scarf','wings','crown','glasses']);await g.click('[data-g=write]');await trace(g,True);await g.wait_for_selector('#win:not([hidden])');await g.wait_for_selector('#winpet.morph');await g.wait_for_selector('#wingift [data-gift]');chk('six stars: she grows',"יַלְדָּה" in await g.text_content('#wintext') and 'ארייה גדלה!' in await g.evaluate('said'))
+   for n,k,a in((2,0,1),(7,0,1),(8,0,2),(18,0,3),(28,0,4),(38,0,5),(42,1,0),(45,1,1),(63,1,3),(200,6,3)):
+    await g.evaluate(st(**{**TOP,'stars':n,'grew':0,'music':False}));await g.reload();await g.wait_for_timeout(250);r=await g.locator('#pet .head').bounding_box() if a else None;H.append(round(-r['y']) if r else 0);await g.click('#meter')
+    chk(f'{n} stars: animal {k}, age {a}',await g.locator('#ages button:not(:disabled)').count()==a+1 and await g.locator('#kin button:not(:disabled)').count()==k+1);await g.click('#ages [data-a="0"]');chk('looking back at the egg',await g.locator('#grownup .rock').count()==1)
+    if n==45:
+     await g.click('#kin [data-k="0"]');chk('Arya can come back home',await g.text_content('#kinname')=='אַרְיָה');await g.click('#growth [data-close]');await g.reload();chk('and stays there',await g.locator('#pet .rock').count()==0 and await g.evaluate("JSON.parse(localStorage.noga1).pal")==0)
+   chk(f'she only grows {H}',abs(H[1]-H[0])<5 and H[0]<H[2]-5 and H[2]<H[3]-5 and H[3]<H[4]-5)
+   g=await ctx(stars=7,base=0,grew=0,own=['flower','scarf','wings','crown','glasses','party','boots']);await write(g);await g.wait_for_selector('#winpet.morph');await g.wait_for_selector('#wingift [data-gift]');chk('eight stars: she grows','יַלְדָּה' in await g.text_content('#wintext') and 'ארייה גדלה!' in await g.evaluate('said'))
+   # a new egg, then a new animal
+   g=await ctx(stars=41,base=0,grew=0,own=['flower']);await write(g);chk('a new egg','בֵּיצָה חֲדָשָׁה' in await g.text_content('#wintext'));await g.wait_for_selector('#winpet .rock');await g.wait_for_selector('#wingift [data-gift]');await g.locator('#wingift [data-gift]').first.click();chk('a gift is shown on somebody who can wear it',await g.locator('#winpet .head').count()==1);await g.click('#gohome');chk('the egg is at home',await g.locator('#pet .rock').count()==1)
+   g=await ctx(stars=44,base=0,grew=0,own=['flower']);await write(g);await g.wait_for_selector('#winpet .shells');await g.wait_for_selector('#wingift [data-gift]');await g.wait_for_timeout(1500);chk('the dragon says hello','שלום, אני דני!' in await g.evaluate('said'))
+   # a child who played before growing was slowed down
+   g=await ctx(stars=15,base=0);chk('an old save does not shrink',await g.evaluate("document.querySelectorAll('#meter .on').length")==0);await g.click('#meter');chk('still a teen',await g.locator('#ages button:not(:disabled)').count()==4)
   async def nap():
    g=await ctx(clock=True);await g.clock.run_for(35000);chk('left alone, she sleeps',await g.locator('#pet.sleep').count());await g.click('#pet');chk('a touch wakes her',not await g.locator('#pet.sleep').count())
   async def limit():
@@ -93,7 +102,7 @@ async def main():
     for k in range(2):await g.wait_for_timeout(200);bad.append(await g.evaluate(BOX+"('#play button,.tale')"));await g.click('#nxt') if k==0 else 0
     await g.click('[data-o=dog]');await g.wait_for_selector('#arc',timeout=9000);bad.append(await g.evaluate(BOX+"('#play button,.tale')"));
     await g.click('#nxt');await g.evaluate(st(**{**TOP,'music':False}));await g.reload();await g.wait_for_timeout(300);bad.append(await g.evaluate(BOX+"('#gift')"));await g.click('[data-g=write]');await trace(g,True);await g.wait_for_timeout(300);bad.append(await g.evaluate(BOX+"('#win>*,#win button')"));await g.screenshot(path=f'mw{w}.png');
-    await g.evaluate(st(**{**TOP,'stars':14,'base':0,'music':False,'own':['flower']}));await g.reload();await g.wait_for_timeout(300);await g.click('[data-g=write]');await trace(g,True);await g.wait_for_selector('#wingift [data-gift]',timeout=12000);await g.wait_for_timeout(300);bad.append(await g.evaluate(BOX+"('#win>*,#win button')"));await g.screenshot(path=f'me{w}.png');chk(f'fits {w}x{h} {bad}',not any(bad))
+    await g.evaluate(st(**{**TOP,'stars':17,'grew':0,'base':0,'music':False,'own':['flower']}));await g.reload();await g.wait_for_timeout(300);await g.click('[data-g=write]');await trace(g,True);await g.wait_for_selector('#wingift [data-gift]',timeout=12000);await g.wait_for_timeout(300);bad.append(await g.evaluate(BOX+"('#win>*,#win button')"));await g.screenshot(path=f'me{w}.png');chk(f'fits {w}x{h} {bad}',not any(bad))
   await asyncio.gather(first(),room(),gifts(),grow(),nap(),limit(),report(),sizes())
   chk(f'no errors {E[:2]}',not E);await b.close()
 if __name__=='__main__':asyncio.run(main());print(sum(res),'/',len(res));sys.exit(0 if all(res) else 1)
