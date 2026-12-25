@@ -1,7 +1,8 @@
 # נוגה והקשת האבודה
 
 A Hebrew reading and writing game with nikud for a 5-year-old, with a unicorn. The owner writes in Hebrew: answer in Hebrew.
-Everything is one page, `index.html`: no build step, no framework, voice clips embedded as base64 MP3.
+The game is one page, `index.html`: no build step, no framework, voice clips and font embedded as base64. It also runs alone, without the files beside it.
+Beside it, only for installing and offline play: `sw.js`, `manifest.webmanifest`, `icons/` (drawn by `tools/icons.py`). After any change to the page, run `python3 tools/release.py`, or installed copies will not get it; `tests/pwa.py` fails if you forget.
 
 ## Plan
 `PLAN.md` (Hebrew) is the development plan: 8 stages in order, each with goal, tasks, exit criterion and risks. Read the current stage before working, do not start a stage before the previous one meets its criterion, and tick tasks and update the status table as you go. Items marked **החלטה** need the owner's answer.
@@ -17,7 +18,7 @@ Screens: אותיות (learn), שומעים (feed), קוראים (read), בונ�
 Six worlds, one more every 3 stars. Letters: א ב ג ד | ל מ | י ס | ש ת נ ה | ר פ | hiriq. Vowels: kamatz/patah, then hiriq.
 Data in the script: LET (letters, strokes), W (words), SENT (sentences), EX (letter cards), PIC (SVG pictures), WORLD, WEAR.
 Words use only letters and vowels their world has taught (`all.py` checks). `LIKE` lists pictures a child could confuse, such as גג and בית: they never share a question. Add to it when adding pictures.
-Progress is in localStorage under `noga1`. Keep that key and its fields.
+Progress is in localStorage under `noga1`. Keep that key and its fields. A new field goes in `EMPTY` and in `clean`, which checks backups before they are restored.
 Alef and he sound alike in speech, so they never appear together in one question (`soft`).
 
 ## Voice
@@ -39,5 +40,5 @@ Alef and he sound alike in speech, so they never appear together in one question
 
 ## Tests
 `pip install playwright`, Google Chrome installed, then `python3 tests/run.py` (about 2 minutes). It starts its own server on port 8123, runs everything at once and exits 1 on any failure. `SEED=7` changes the random draws; `run.py all cut` runs only those scripts.
-`q.py` and `n.py` play every game (a part can run alone, for example `n.py sent`), `cap.py` measures real sound output, `cut.py` checks interrupted sounds, `b.py` checks small phones, `all.py` checks the data: clips, timings, pictures, strokes, and that each card's word starts with the card's letter and sound.
+`q.py` and `n.py` play every game (a part can run alone, for example `n.py sent`), `cap.py` measures real sound output, `cut.py` checks interrupted sounds, `b.py` checks small phones, `pwa.py` checks offline play, updates and backup, `all.py` checks the data: clips, timings, pictures, strokes, and that each card's word starts with the card's letter and sound.
 To run one script by hand, start it from `tests/` with `python3 -m http.server 8123` running in the project root.

@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "נוגה והקשת האבודה",
+  "short_name": "נוגה",
+  "description": "משחק קריאה וכתיבה בעברית עם ניקוד, עם חד-קרן",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#9fdfe6",
+  "theme_color": "#9fdfe6",
+  "categories": ["education", "kids", "games"],
+  "icons": [
+    {"src": "icons/192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
