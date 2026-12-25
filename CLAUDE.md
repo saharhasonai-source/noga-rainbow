@@ -31,6 +31,8 @@ Drawing: `uni(on, viewBox, age, animal)` calls `egg`, `pony` (Arya) or `beast` (
 Review: `S.box` holds [box 1 to 5, due day, tries] for each syllable and word, filled by `result`, read by `draw`. A box rises only when its day has come. `S.lv` is the level of each game: 2, 3 or 4 answers.
 Play time: `S.days` (seconds by day), `S.limit`. With a limit set, the parents' panel asks a multiplication question (`gate`).
 
+Screen height: iPhone Safari lays its address bar over the page and counts `vh` without it (the owner saw hidden letters on 2026-12-25). `fit` measures the free height and sets `--h` and `--vh`, and decides the height and orientation media queries itself. In CSS write `calc(var(--vh,1vh)*N)`, never plain `Nvh`.
+
 ## Voice
 - BlueTTS 3.1.0, voice "maya", chosen by the owner in a blind test on 2026-12-25. Every clip is generated; keep the credit and the "computer-generated" line in the parents' panel.
 - License: code MIT, audio decoder OpenRAIL-M (use restrictions, must disclose machine-generated audio), voice style from LibriTTS-R (CC BY 4.0, credit). Commercial use is allowed, unlike the old voice.
@@ -51,5 +53,5 @@ Play time: `S.days` (seconds by day), `S.limit`. With a limit set, the parents' 
 
 ## Tests
 `pip install playwright`, Google Chrome installed, then `python3 tests/run.py` (about 2 minutes). It starts its own server on port 8123, runs everything at once and exits 1 on any failure. `SEED=7` changes the random draws; `run.py all cut` runs only those scripts.
-`q.py` and `n.py` play every game (a part can run alone, for example `n.py sent`), `cap.py` measures real sound output, `cut.py` checks interrupted sounds, `b.py` checks small phones, `more.py` checks the first-sound game, the room, touch, play time and the report, `pwa.py` checks offline play, updates and backup, `all.py` checks the data: clips, timings, pictures, strokes, and that each card's word starts with the card's letter and sound.
+`q.py` and `n.py` play every game (a part can run alone, for example `n.py sent`), `cap.py` measures real sound output, `cut.py` checks interrupted sounds, `b.py` checks small phones, `ios.py` checks that nothing hides under the address bar of iPhone Safari, `more.py` checks the first-sound game, the room, touch, play time and the report, `pwa.py` checks offline play, updates and backup, `all.py` checks the data: clips, timings, pictures, strokes, and that each card's word starts with the card's letter and sound.
 To run one script by hand, start it from `tests/` with `python3 -m http.server 8123` running in the project root.
