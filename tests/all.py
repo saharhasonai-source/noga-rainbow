@@ -42,7 +42,9 @@ paint();const plainText=t=>t.replace(/[\u0591-\u05c7]/g,'');window.BAD=(()=>{con
  {const c=n=>new Set(n).size;if(c(WEAR.map(x=>x[0]))!==WEAR.length||c(WEAR.map(x=>x[1]))<WEAR.length-1)L.push('gift twice');if(WEAR.length<33)L.push('fewer gifts than stars to the last world');
   S.own=[];S.stars=99;while(S.own.length<WEAR.length){const P=pair();if(!P.length||P.length<2&&S.own.length<WEAR.length-1){L.push('no choice after '+S.own.length);break}S.own.push(P[P.length-1][0])}
   const z=clean({stars:3,got:[],own:['crown','cape','zz','fly','kite'],on:['crown','<b>','wizard','f2'],tale:1});if(z.own.join()!=='crown,cape,fly'||z.on.join()!=='crown')L.push('backup: gifts not checked '+JSON.stringify([z.own,z.on]))}
- for(const t of['בחרו מתנה!','איזה יופי!','ועוד מישהו הצטרף למסע!'])if(!ownKey(t))L.push('no clip: '+t);
+ for(let a=0;a<GROW.length;a++)for(const on of[[],WEAR.map(x=>x[0]),['bouquet','f3']])if(/undefined|NaN/.test(uni(on,undefined,a)))L.push('bad drawing at age '+a);
+ {const was=[S.stars,S.base];let m=0;S.base=0;for(S.stars=0;S.stars<70;S.stars++){const a=age();if(a<m||a>m+1)L.push('growth jumps at '+S.stars);m=a}if(m!==5)L.push('never fully grown');for(const n of[1,9,17,18,40]){const o=clean({stars:n,got:[]});S.stars=n;S.base=o.base;if(!age())L.push('an old save went back to the egg: '+n)}[S.stars,S.base]=was}
+ for(const t of['ארייה גדלה!','הביצה בקעה!','מי שם בתוך הביצה?','בחרו מתנה!','איזה יופי!','ועוד מישהו הצטרף למסע!'])if(!ownKey(t))L.push('no clip: '+t);
  if(new RegExp('נו'+'גה|נוֹ'+'גָה').test(document.documentElement.innerHTML))L.push('the old name is still there');
  S.stars=0;S.level=WORLD.length;game='learn';learn();
  for(let w=1;w<=WORLD.length;w++){S.level=w;game='learn';learn();document.querySelectorAll('.chips button').forEach(b=>{b.click();const big=$('card').querySelector('b').textContent.normalize('NFD'),cut=$('card').querySelector('i').textContent.normalize('NFD');

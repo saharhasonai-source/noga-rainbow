@@ -11,7 +11,7 @@ Beside it, only for installing and offline play: `sw.js`, `manifest.webmanifest`
 - Teaches reading and writing, very appealing to small children, unicorns.
 - In "שומעים", a wrong cookie says only its own sound, never the target again. A separate button, "לשמוע שוב", repeats the target.
 - The unicorn is called ארייה (`אַרְיָה`, said "arya"), changed from נוגה on 2026-12-25. The repository, the address and the storage names keep `noga`: progress depends on them.
-- Every step forward gives something to put on the unicorn, so that children want to go on.
+- Every step forward gives something to put on the unicorn, so that children want to go on. She hatches from an egg and grows, with a progress bar (asked on 2026-12-25).
 - She does not want to record voices herself.
 - The voice must sound like real Hebrew. Two earlier voices were rejected or failed: the app's own TTS, and MBROLA hb2 (robotic). Do not go back to them.
 
@@ -24,6 +24,7 @@ Words use only letters and vowels their world has taught (`all.py` checks). `LIK
 Progress is in localStorage under `noga1`. Keep that key and its fields. A new field goes in `EMPTY` and in `clean`, which checks backups before they are restored.
 Letters that sound alike never appear together in one question (`soft`: א ה ע, ט ת, כ ק, ח and soft כ, ו and soft ב). They share one clip (`SAME`), except ה.
 Gifts: one for each star. `WEAR` is [key, name, place], `ART` the drawings, `CROP` the close-up of each place, `MGIFT` the manes. `offer` shows two and the child picks one; `S.own` holds what she has, `S.on` what she wears, one thing in each place. A gift not taken waits on the home screen (`owed`). Friends `f1` to `f12` come from the story and follow `S.tale`. Keep it free of chance, daily streaks and loss.
+Growth: `GROW` lists the ages by stars (`pts`, counted from `S.base`): egg 0, baby 1, girl 6, teen 15, grown 24, magic 33. `uni(on, viewBox, age)` draws any of them: `egg(crack)` or `pony(age)`. Clothes are drawn once, for the grown one, and the groups of `pony` shrink them by `AGE`. `S.crack` (0 to 4) rises with right answers in the first round. `meter` is the bar on the home and win screens, `evolve` the change itself, `path` the screen of ages. She never shrinks or goes back to the egg. Shared paints (`PAINT`) must stay outside the screens, or they fail when a screen is hidden.
 Review: `S.box` holds [box 1 to 5, due day, tries] for each syllable and word, filled by `result`, read by `draw`. A box rises only when its day has come. `S.lv` is the level of each game: 2, 3 or 4 answers.
 Play time: `S.days` (seconds by day), `S.limit`. With a limit set, the parents' panel asks a multiplication question (`gate`).
 
