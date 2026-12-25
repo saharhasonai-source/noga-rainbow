@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><title>בחירת קול לנוגה</title>
+<meta name="claude:search" content="Blind listening test in Hebrew for choosing the voice of a children's reading game. Five numbered voices say the same syllables, words and sentences; the listener plays them, rates each one and copies a summary. Bright, playful page in pink and teal.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1024);--ink:light-dark(#3a1540,#fbeef5);--top:light-dark(#5cc8dc,#17606e);--topink:light-dark(#3a1540,#fff);--soft:light-dark(#fdeaf2,#3a1f45);--pink:light-dark(#d92670,#e8468a);--line:light-dark(#ecd3e0,#54375f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.55 "Noto Sans Hebrew",Arial,sans-serif;overflow-x:clip}
+header{background:var(--top);color:var(--topink);padding:28px 16px 24px}
+header>*,main{max-width:760px;margin-inline:auto}
+h1{font-size:36px;line-height:1.15;font-weight:800;margin-block:0 8px}p{margin-block:0 8px;max-width:60ch}
+main{padding:20px 16px 48px}
+h2{font-size:22px;font-weight:800;margin:30px 0 10px}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#tabs{position:sticky;top:0;z-index:2;background:var(--bg);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding-block:12px}
+#tabs button{min-height:60px;border-radius:18px;background:var(--soft);font-size:26px;font-weight:800;line-height:1.1}
+#tabs small{display:block;font-size:13px;font-weight:500;min-height:1.1em}
+#tabs [aria-pressed=true]{background:var(--pink);color:#fff}
+.items{display:flex;flex-wrap:wrap;gap:10px}
+.items button{background:var(--soft);border-radius:16px;padding:6px 18px 10px;font-size:28px;font-weight:700;min-height:60px;min-width:72px;line-height:1.5}
+.items .on{background:#ffc93c;color:#3a1540}
+.go{background:var(--pink);color:#fff;font-weight:800;border-radius:99px;padding:10px 26px;min-height:48px}
+fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:700;padding:0;margin-bottom:6px}
+.opt{display:flex;flex-wrap:wrap;gap:8px}.opt button{background:var(--soft);border-radius:99px;padding:8px 18px;min-height:46px}.opt [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#final{border-top:2px solid var(--line);margin-top:34px}
+textarea{width:100%;min-height:150px;font:inherit;font-size:16px;color:inherit;background:var(--soft);border:0;border-radius:16px;padding:14px;margin-bottom:12px}
+</style></head><body>
+<header><h1>איזה קול יהיה לנוגה?</h1><p>חמישה קולות אומרים בדיוק אותו דבר. אחד מהם הוא הקול שבמשחק היום, ולא כתוב מי. כדאי להקשיב בטלפון, בעוצמה שבה משחקים.</p></header>
+<main><div id="tabs" role="group" aria-label="קולות"></div>
+<button class="go" id="all">להשמיע הכול ברצף</button>
+<h2>הברות</h2><div class="items" id="g0"></div>
+<h2>מילים</h2><div class="items" id="g1"></div>
+<h2>משפטים</h2><div class="items" id="g2"></div>
+<h2 id="rt"></h2><div id="rate"></div>
+<section id="final"><h2>הבחירה</h2><div id="pick"></div><p>כשסיימת, אפשר להעתיק את הסיכום ולהדביק אותו בצ'אט.</p><textarea id="sum" readonly aria-label="סיכום"></textarea><button class="go" id="copy">להעתיק סיכום</button></section></main>
+<script>{
+const T=/*T*/,A=/*A*/;
+const $=i=>document.getElementById(i),G=[[0,6],[6,12],[12,15]],Q=[['mivta','נשמע ישראלי?',['כן','כמעט','מבטא זר']],['clear','ילד יבין כל צליל?',['כן','רוב הצלילים','לא']],['nice','נעים להקשיב?',['מאוד','סביר','לא']]];
+let S={v:0,r:{},best:null},run=0;try{Object.assign(S,JSON.parse(localStorage.getItem('voicepick')))}catch{}
+const save=()=>{try{localStorage.setItem('voicepick',JSON.stringify(S))}catch{}},au=new Audio();
+const text=()=>['סיכום האזנה',...A.map((_,v)=>`קול ${v+1}: `+(Q.map(([k,q])=>S.r[v+k]&&`${q} ${S.r[v+k]}`).filter(Boolean).join(', ')||'לא דורג')),'הבחירה: '+(S.best===null?'עוד לא נבחר':S.best<0?'אף אחד':'קול '+(S.best+1))].join('\n');
+const opts=(id,q,o,cur)=>`<fieldset><legend>${q}</legend><div class="opt">${o.map(([t,x])=>`<button data-q="${id}" data-x="${x}" aria-pressed="${x===cur}">${t}</button>`).join('')}</div></fieldset>`;
+function draw(){
+ $('tabs').innerHTML=A.map((_,v)=>`<button data-v="${v}" aria-pressed="${v===S.v}" aria-label="קול ${v+1}">${v+1}<small>${Q.every(([k])=>S.r[v+k])?'דורג':''}</small></button>`).join('');
+ G.forEach(([a,b],g)=>$('g'+g).innerHTML=T.slice(a,b).map((t,i)=>`<button data-i="${a+i}">${t}</button>`).join(''));
+ $('rt').textContent=`מה דעתך על קול ${S.v+1}?`;$('rate').innerHTML=Q.map(([k,q,o])=>opts(k,q,o.map(x=>[x,x]),S.r[S.v+k])).join('');
+ $('pick').innerHTML=opts('best','הכי מתאים למשחק',[...A.map((_,v)=>['קול '+(v+1),String(v)]),['אף אחד','-1']],String(S.best));$('sum').value=text()}
+const play=(i,id)=>new Promise(r=>{document.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));const b=document.querySelector(`[data-i="${i}"]`);b.classList.add('on');const end=()=>{b.classList.remove('on');r()};au.onended=au.onerror=end;au.src='data:audio/mpeg;base64,'+A[S.v][i];au.play().catch(end)});
+const stop=()=>{run++;au.pause();$('all').textContent='להשמיע הכול ברצף';document.querySelectorAll('.on').forEach(x=>x.classList.remove('on'))};
+$('all').onclick=async()=>{if($('all').textContent==='עצירה')return stop();stop();const id=run;$('all').textContent='עצירה';for(let i=0;i<T.length;i++){await play(i);if(id!==run)return;await new Promise(r=>setTimeout(r,350));if(id!==run)return}stop()};
+$('copy').onclick=()=>{const done=()=>$('copy').textContent='הועתק',sel=()=>{$('sum').focus();$('sum').select();$('copy').textContent='הטקסט מסומן, אפשר להעתיק'};navigator.clipboard?.writeText(text()).then(done,sel)??sel()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-v],[data-i],[data-q]');if(!b)return;const d=b.dataset;
+ if(d.i){stop();play(+d.i);return}
+ if(d.v){stop();S.v=+d.v}else if(d.q==='best')S.best=+d.x;else S.r[S.v+d.q]=d.x;
+ $('copy').textContent='להעתיק סיכום';save();draw();
+ document.querySelector(d.v?`[data-v="${d.v}"]`:`[data-q="${d.q}"][data-x="${d.x}"]`)?.focus({preventScroll:true})});
+draw()}</script></body></html>
