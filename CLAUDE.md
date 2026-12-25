@@ -34,7 +34,7 @@ Alef and he sound alike in speech, so they never appear together in one question
 - Stage 1: the owner approved card ל (לַיְלָה). Still open: trying the game on a real iPhone and Android.
 - Stage 2 is done: the owner approved all the clips on 2026-12-25. 30 words were added after that (48 in total); the owner has not heard those yet.
 - Stage 3 is next: worlds 7 to 12, see `PLAN.md`. Almost every familiar word the current letters allow is already in.
-- Publishing: the owner approved GitHub Pages with a public repo on 2026-12-25 (not Netlify, not Claude). The public repo gets a clean history, branch `public` pushed as `main`: never push the older branches there, their commits carry the owner's name and email. Commit there as Claude, not as the owner.
+- Publishing: public repo `saharhasonai-source/noga-rainbow`, branch `main` (local branch `public`), chosen by the owner on 2026-12-25 (not Netlify, not Claude). GitHub Pages serves `main` from the root once the owner turns it on in Settings, Pages; the address is then https://saharhasonai-source.github.io/noga-rainbow/. Every push to `main` changes the live game, so run the tests first. Keep the address: progress is saved per address. Never push the older local branches, their commits carry the owner's name and email. Commit as Claude, not as the owner.
 - The code assumes 6 worlds and two vowels (`a`, `i`) in several places: `open`, `lvl`, `keysOf`, `feed`, `ownKey`, `marks`, `snd`.
 
 ## Tests
